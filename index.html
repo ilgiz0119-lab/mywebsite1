@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>AI MULTIVERSAL GENERATOR</title>
+    <style>
+        :root { --neon: #00f2fe; --pink: #ff007a; --bg: #050505; }
+        body { background: var(--bg); color: white; font-family: 'Courier New', monospace; margin: 0; display: flex; }
+        
+        /* Боковая панель управления */
+        .sidebar {
+            width: 350px;
+            height: 100vh;
+            background: #0a0a0a;
+            border-right: 2px solid var(--neon);
+            padding: 30px;
+            box-sizing: border-box;
+            box-shadow: 10px 0 30px rgba(0, 242, 254, 0.1);
+        }
+
+        h1 { font-size: 20px; color: var(--neon); text-transform: uppercase; margin-bottom: 30px; border-bottom: 1px solid var(--neon); padding-bottom: 10px; }
+        
+        textarea {
+            width: 100%;
+            height: 100px;
+            background: #111;
+            border: 1px solid var(--neon);
+            color: white;
+            padding: 10px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            resize: none;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: transparent;
+            border: 1px solid var(--pink);
+            color: var(--pink);
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: 0.3s;
+        }
+
+        button:hover { background: var(--pink); color: white; box-shadow: 0 0 20px var(--pink); }
+
+        /* Главная зона просмотра */
+        .main-content { flex-grow: 1; padding: 40px; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; }
+        
+        #output-container {
+            width: 100%;
+            max-width: 800px;
+            min-height: 500px;
+            border: 1px dashed rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        img { max-width: 100%; max-height: 100%; border-radius: 10px; display: none; box-shadow: 0 0 50px rgba(0,0,0,0.5); }
+
+        .loader {
+            display: none;
+            border: 4px solid #111;
+            border-top: 4px solid var(--neon);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        .audio-box { margin-top: 30px; width: 100%; max-width: 800px; }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <h1>Terminal AI v4.0</h1>
+    <p style="font-size: 12px; color: #666;">GENERATE IMAGES & MUSIC FREELY</p>
+    
+    <label>ПРОМПТ ДЛЯ ГЕНЕРАЦИИ:</label>
+    <textarea id="prompt" placeholder="Например: Cyberpunk city, hyper realistic, 8k..."></textarea>
+    
+    <button onclick="generateImage()">Запустить генерацию</button>
+    
+    <div style="margin-top: 50px;">
+        <label>СТАТУС СИСТЕМЫ:</label>
+        <p id="status" style="color: #444;">IDLE</p>
+    </div>
+</div>
+
+<div class="main-content">
+    <div id="output-container">
+        <div class="loader" id="loader"></div>
+        <img id="result-img" src="" alt="AI Result">
+    </div>
+
+    <div class="audio-box">
+        <p style="color: var(--neon);">MUSIC GENERATOR ENGINE:</p>
+        <iframe src="https://player-widget.mixkit.co/" width="100%" height="120" frameborder="0" style="border-radius: 10px; filter: invert(1);"></iframe>
+    </div>
+</div>
+
+<script>
+    function generateImage() {
+        const prompt = document.getElementById('prompt').value;
+        const img = document.getElementById('result-img');
+        const loader = document.getElementById('loader');
+        const status = document.getElementById('status');
+
+        if (!prompt) {
+            alert("Введите запрос!");
+            return;
+        }
+
+        // Подготовка
+        img.style.display = 'none';
+        loader.style.display = 'block';
+        status.innerText = "PROCESSING...";
+        status.style.color = "#ff007a";
+
+        // Pollinations API — бесплатная генерация без ключей
+        const encodedPrompt = encodeURIComponent(prompt);
+        const imageUrl = `https://image.pollinations.ai/prompt/${encodedPrompt}?width=1080&height=1080&nologo=true&seed=${Math.floor(Math.random() * 1000000)}`;
+
+        // Создаем временный объект изображения для предзагрузки
+        const tempImg = new Image();
+        tempImg.src = imageUrl;
+        
+        tempImg.onload = function() {
+            img.src = imageUrl;
+            img.style.display = 'block';
+            loader.style.display = 'none';
+            status.innerText = "SUCCESSFUL";
+            status.style.color = "#00f2fe";
+        };
+
+        tempImg.onerror = function() {
+            alert("Ошибка генерации. Попробуйте другой запрос.");
+            loader.style.display = 'none';
+            status.innerText = "ERROR";
+        };
+    }
+</script>
+
+</body>
+</html>
